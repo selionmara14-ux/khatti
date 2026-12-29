@@ -8,23 +8,29 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const STORE = { settings: 'khatti.settings', pages: 'khatti.pages', badges: 'khatti.badges' };
 
 const DEFAULTS = {
+  childName: '',
+  avatar: '🦊',
   minCutoff: 1.0,
   beta: 0.007,
   dCutoff: 1.0,
   penWidth: 3.2,
   ink: '#2f6b4f',
   hand: 'right',
-  penOnly: false,
+  track: 'any',
 };
 
+const AVATARS = ['🦊', '🐼', '🦁', '🐧', '🐨', '🦄', '🐢', '🦋'];
+
 const BADGES = [
-  { id: 'first_page', emoji: '🎈', title: 'أول صفحة' },
-  { id: 'three_pages', emoji: '🌟', title: '٣ صفحات' },
-  { id: 'seven_pages', emoji: '🏅', title: '٧ صفحات' },
-  { id: 'ten_strokes', emoji: '✍️', title: '١٠ خطوط في صفحة' },
-  { id: 'pen', emoji: '🖊️', title: 'كتبت بقلم' },
-  { id: 'compare', emoji: '👀', title: 'شفت قبل وبعد' },
-  { id: 'book_pdf', emoji: '📚', title: 'صدّرت كتابك' },
+  { id: 'welcome', emoji: '🎈', title: 'أول خطوة', note: 'عرّفتنا باسمك وصورتك' },
+  { id: 'first_page', emoji: '🎉', title: 'أول صفحة', note: 'حفظت أول صفحة في كتابك' },
+  { id: 'three_pages', emoji: '🌟', title: '٣ صفحات', note: 'تلات صفحات في كتابك' },
+  { id: 'seven_pages', emoji: '🏅', title: '٧ صفحات', note: 'سبع صفحات، شغل كتير' },
+  { id: 'ten_strokes', emoji: '✍️', title: '١٠ خطوط', note: 'عشرة خطوط في صفحة واحدة' },
+  { id: 'pen', emoji: '🖊️', title: 'كتبت بقلم', note: 'جرّبت تكتب بقلم على الشاشة' },
+  { id: 'compare', emoji: '👀', title: 'قبل وبعد', note: 'شفت الفرق بين الأصلي والمنضّف' },
+  { id: 'filter', emoji: '🎚️', title: 'ظبّط الفلتر', note: 'جرّبت تغيّر قوة التنعيم' },
+  { id: 'book_pdf', emoji: '📚', title: 'كتابك PDF', note: 'صدّرت كتابك كله' },
 ];
 
 const state = {
@@ -35,6 +41,7 @@ const state = {
   activeId: null,
   live: null,
   view: null,
+  viewSize: null,
   viewFrom: 'write',
   screen: 'home',
 };
@@ -202,22 +209,24 @@ function padPoint(ev) {
   return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
 }
 
+function penOnly() {
+  return state.settings.track === 'pen';
+}
+
 padEl.addEventListener('pointerdown', (ev) => {
   if (state.activeId !== null) return;
-  if (state.settings.penOnly && ev.pointerType !== 'pen') return;
+  if (penOnly() && ev.pointerType !== 'pen') return;
   ev.preventDefault();
   state.activeId = ev.pointerId;
   try { padEl.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
   const p = padPoint(ev);
   const started = performance.now();
-  const fx = new OneEuro(state.settings);
-  const fy = new OneEuro(state.settings);
   state.live = {
     started,
     raw: [{ x: p.x, y: p.y, t: 0 }],
     smooth: [{ x: p.x, y: p.y }],
-    fx,
-    fy,
+    fx: new OneEuro(state.settings),
+    fy: new OneEuro(state.settings),
   };
   drawLive();
 });
@@ -260,18 +269,11 @@ padEl.addEventListener('pointerleave', endStroke);
 function go(name) {
   state.screen = name;
   $$('.screen').forEach((el) => el.classList.toggle('is-active', el.id === name));
-  if (name === 'write') {
-    requestAnimationFrame(setupPad);
-  }
-  if (name === 'compare') {
-    requestAnimationFrame(renderCompare);
-  }
-  if (name === 'book') {
-    renderBook();
-  }
-  if (name === 'settings') {
-    syncSettingsUI();
-  }
+  if (name === 'write') requestAnimationFrame(setupPad);
+  if (name === 'compare') requestAnimationFrame(renderCompare);
+  if (name === 'book') renderBook();
+  if (name === 'settings') syncSettingsUI();
+  if (name === 'badges') renderBadgesScreen();
   window.scrollTo(0, 0);
 }
 
@@ -292,7 +294,7 @@ document.addEventListener('click', (ev) => {
   if (act) handleAction(act.dataset.action, act);
 });
 
-function handleAction(action, el) {
+function handleAction(action) {
   if (action === 'undo') {
     if (!state.strokes.length) return;
     state.strokes.pop();
@@ -322,11 +324,11 @@ const cleanCv = $('#cmp-clean');
 
 function renderCompare() {
   const strokes = state.view || [];
-  renderInto(rawCv, strokes, { smooth: false });
-  renderInto(cleanCv, strokes, { smooth: true });
+  renderInto(rawCv, strokes, false);
+  renderInto(cleanCv, strokes, true);
 }
 
-function renderInto(cv, strokes, { smooth }) {
+function renderInto(cv, strokes, smooth) {
   const rect = cv.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   cv.width = Math.max(1, Math.round(rect.width * dpr));
@@ -502,7 +504,7 @@ function exportBook() {
     return { dataUrl: cv.toDataURL('image/jpeg', 0.9), w: cv.width, h: cv.height };
   });
   download(pdfFromImages(images), `khatti-book-${stamp()}.pdf`);
-  toast('الكتاب اتنزل PDF 📚');
+  toast(`الكتاب اتنزل PDF — ${images.length} صفحة 📚`);
   blip(760);
   unlock('book_pdf');
 }
@@ -581,17 +583,38 @@ function pdfFromImages(images) {
 
 /* ---------- settings ---------- */
 
+function renderAvatars(container, selected) {
+  container.innerHTML = '';
+  AVATARS.forEach((a) => {
+    const b = document.createElement('button');
+    b.className = 'avatar' + (a === selected ? ' is-on' : '');
+    b.type = 'button';
+    b.textContent = a;
+    b.dataset.avatar = a;
+    container.appendChild(b);
+  });
+}
+
 function syncSettingsUI() {
   const s = state.settings;
+  $('#s-name').value = s.childName || '';
+  renderAvatars($('#s-avatars'), s.avatar);
   $('#s-minCutoff').value = s.minCutoff;
   $('#v-minCutoff').textContent = Number(s.minCutoff).toFixed(1);
   $('#s-beta').value = s.beta;
   $('#v-beta').textContent = Number(s.beta).toFixed(3);
   $('#s-penWidth').value = s.penWidth;
   $('#v-penWidth').textContent = Number(s.penWidth).toFixed(1);
-  $('#s-penOnly').checked = s.penOnly;
   $$('#swatches .swatch').forEach((b) => b.classList.toggle('is-on', b.dataset.ink === s.ink));
   $$('#hand button').forEach((b) => b.classList.toggle('is-on', b.dataset.hand === s.hand));
+  $$('#track button').forEach((b) => b.classList.toggle('is-on', b.dataset.track === s.track));
+}
+
+function applyIdentity() {
+  const name = (state.settings.childName || '').trim();
+  $('#home-greeting').textContent = name ? `أهلاً يا ${name}!` : 'أهلاً!';
+  $('#home-avatar').textContent = state.settings.avatar;
+  $('#paper-name').textContent = name;
 }
 
 function bindSettings() {
@@ -601,6 +624,7 @@ function bindSettings() {
       state.settings[key] = Number(input.value);
       $('#v-' + id.slice(2)).textContent = Number(input.value).toFixed(digits);
       save(STORE.settings, state.settings);
+      unlock('filter');
       if (state.screen === 'write') drawCommitted();
     });
   };
@@ -608,9 +632,19 @@ function bindSettings() {
   bindRange('s-beta', 'beta', 3);
   bindRange('s-penWidth', 'penWidth', 1);
 
-  $('#s-penOnly').addEventListener('change', (ev) => {
-    state.settings.penOnly = ev.target.checked;
+  $('#s-name').addEventListener('input', (ev) => {
+    state.settings.childName = ev.target.value.slice(0, 18);
     save(STORE.settings, state.settings);
+    applyIdentity();
+  });
+
+  $('#s-avatars').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.avatar');
+    if (!b) return;
+    state.settings.avatar = b.dataset.avatar;
+    save(STORE.settings, state.settings);
+    syncSettingsUI();
+    applyIdentity();
   });
 
   $('#swatches').addEventListener('click', (ev) => {
@@ -629,6 +663,14 @@ function bindSettings() {
     save(STORE.settings, state.settings);
     syncSettingsUI();
   });
+
+  $('#track').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    state.settings.track = b.dataset.track;
+    save(STORE.settings, state.settings);
+    syncSettingsUI();
+  });
 }
 
 function wipeAll() {
@@ -639,8 +681,39 @@ function wipeAll() {
   state.strokes = [];
   state.settings = { ...DEFAULTS };
   toast('اتمسح كله');
-  go('home');
+  go('setup');
   renderBadges();
+  renderSetup();
+}
+
+/* ---------- setup ---------- */
+
+function renderSetup() {
+  renderAvatars($('#avatars'), state.settings.avatar);
+  $('#name-input').value = state.settings.childName || '';
+}
+
+function bindSetup() {
+  $('#avatars').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.avatar');
+    if (!b) return;
+    state.settings.avatar = b.dataset.avatar;
+    renderAvatars($('#avatars'), state.settings.avatar);
+  });
+  $('#setup-done').addEventListener('click', () => {
+    const name = ($('#name-input').value || '').trim();
+    if (!name) {
+      toast('اكتب اسمك الأول 🙂');
+      $('#name-input').focus();
+      return;
+    }
+    state.settings.childName = name.slice(0, 18);
+    save(STORE.settings, state.settings);
+    applyIdentity();
+    unlock('welcome');
+    blip(720);
+    go('home');
+  });
 }
 
 /* ---------- badges, sound, celebration ---------- */
@@ -652,19 +725,14 @@ function unlock(id) {
   state.badges.push(id);
   save(STORE.badges, state.badges);
   renderBadges();
+  if (state.screen === 'badges') renderBadgesScreen();
   toast(`شارة جديدة ${badge.emoji} ${badge.title}`);
   blip(880, 0.16);
   sticker(badge.emoji);
 }
 
 function renderBadges() {
-  let strip = $('#badges');
-  if (!strip) {
-    strip = document.createElement('div');
-    strip.id = 'badges';
-    strip.className = 'badges';
-    $('#home').insertBefore(strip, $('.foot-note'));
-  }
+  const strip = $('#home-badges');
   strip.innerHTML = '';
   BADGES.forEach((b) => {
     const el = document.createElement('span');
@@ -673,6 +741,19 @@ function renderBadges() {
     el.textContent = b.emoji;
     strip.appendChild(el);
   });
+}
+
+function renderBadgesScreen() {
+  const list = $('#badges-list');
+  list.innerHTML = '';
+  BADGES.forEach((b) => {
+    const on = state.badges.includes(b.id);
+    const item = document.createElement('div');
+    item.className = 'badge-item' + (on ? ' is-on' : '');
+    item.innerHTML = `<span class="be">${b.emoji}</span><span class="bt">${b.title}<div class="bs">${b.note}</div></span>`;
+    list.appendChild(item);
+  });
+  $('#badges-count').textContent = `${state.badges.length} من ${BADGES.length} شارات`;
 }
 
 let audioCtx = null;
@@ -740,14 +821,21 @@ function boot() {
   state.badges = load(STORE.badges, []);
 
   bindSettings();
+  bindSetup();
   syncSettingsUI();
+  renderSetup();
   renderBadges();
+  applyIdentity();
   setupPad();
 
   window.addEventListener('resize', () => {
     if (state.screen === 'write') setupPad();
     if (state.screen === 'compare') renderCompare();
   });
+
+  if (!state.settings.childName) {
+    go('setup');
+  }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

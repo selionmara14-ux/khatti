@@ -263,3 +263,61 @@ input[type="checkbox"] { width: 30px; height: 30px; accent-color: var(--green); 
   filter: grayscale(1); opacity: .35; transition: transform .2s, filter .2s, opacity .2s;
 }
 .badge.is-on { filter: none; opacity: 1; transform: scale(1.04); }
+
+/* ---------- v2: setup, avatar, badges ---------- */
+.logo.small { font-size: 46px; }
+.setup-head { text-align: center; padding-top: 26px; }
+.setup-head .tagline { margin-top: 10px; }
+.small-btn { min-height: 120px; font-size: 26px; margin-top: 18px; }
+.small-btn .big-emoji { font-size: 40px; }
+
+.name-input {
+  font-family: inherit; font-size: 20px; font-weight: 700; color: var(--ink);
+  border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; background: #fffdf8;
+  text-align: right;
+}
+.name-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+
+.avatars { display: flex; flex-wrap: wrap; gap: 10px; }
+.avatar {
+  width: 54px; height: 54px; font-size: 28px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  border: 3px solid transparent; border-radius: 50%; background: var(--cream-2); cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.avatar:active { transform: scale(.92); }
+.avatar.is-on { border-color: var(--green); background: var(--green-soft); transform: scale(1.06); }
+
+.avatar-big {
+  width: 82px; height: 82px; margin: 0 auto 6px; font-size: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 50%; box-shadow: var(--shadow);
+  animation: bob 4s ease-in-out infinite;
+}
+
+.badges-strip { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.badges-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-bottom: 20px; }
+.badge-item {
+  display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px;
+  padding: 12px 16px; box-shadow: 0 6px 16px rgba(95, 75, 124, .1);
+}
+.badge-item .be { font-size: 30px; width: 44px; text-align: center; filter: grayscale(1); opacity: .4; }
+.badge-item.is-on .be { filter: none; opacity: 1; }
+.badge-item .bt { flex: 1; font-weight: 700; color: var(--ink); }
+.badge-item .bs { font-size: 13px; color: #9a8fab; font-weight: 400; }
+.badge-item.is-on { box-shadow: 0 6px 16px rgba(47, 107, 79, .18); }
+.badges-count { text-align: center; color: var(--purple); font-weight: 700; margin: 4px 0 8px; }
+
+.wide-btn {
+  margin-top: 6px; border: 0; border-radius: 18px; padding: 16px; font-family: inherit;
+  font-size: 17px; font-weight: 700; color: var(--purple); background: #fff;
+  box-shadow: 0 6px 16px rgba(95, 75, 124, .12); cursor: pointer;
+}
+.wide-btn span { margin-inline-end: 6px; }
+.wide-btn:active { transform: scale(.99); }
+
+.paper-name {
+  position: absolute; inset-inline-start: 14px; top: 8px; font-size: 13px; color: #b9b0c6;
+  pointer-events: none;
+}
+.hint { font-size: 13px; color: #9a8fab; font-weight: 400; margin: 0; }
