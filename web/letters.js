@@ -453,4 +453,11 @@
 
   renderWords();
   openAt(store.at || 0, false);
+
+  window.khattiLetters = {
+    openAt: function (i) { openAt(i, true); },
+    current: function () { return index; },
+    total: LETTERS.length,
+    learned: function () { return store.learned.slice(); },
+  };
 })();
