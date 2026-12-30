@@ -7,6 +7,31 @@
   const KEY = 'khatti.letters';
   const NO_JOIN = ['ا', 'أ', 'إ', 'آ', 'د', 'ذ', 'ر', 'ز', 'و'];
 
+  /* كيف تُنطق الأسماء والكلمات: الشكل المشكول للنطق فقط، والعرض يفضل زي ما هو */
+  const SAY_NAME = {
+    'ألف': 'أَلِف', 'باء': 'بَاء', 'تاء': 'تَاء', 'ثاء': 'ثَاء', 'جيم': 'جِيم',
+    'حاء': 'حَاء', 'خاء': 'خَاء', 'دال': 'دَال', 'ذال': 'ذَال', 'راء': 'رَاء',
+    'زاي': 'زَاي', 'سين': 'سِين', 'شين': 'شِين', 'صاد': 'صَاد', 'ضاد': 'ضَاد',
+    'طاء': 'طَاء', 'ظاء': 'ظَاء', 'عين': 'عَيْن', 'غين': 'غَيْن', 'فاء': 'فَاء',
+    'قاف': 'قَاف', 'كاف': 'كَاف', 'لام': 'لَام', 'ميم': 'مِيم', 'نون': 'نُون',
+    'هاء': 'هَاء', 'واو': 'وَاو', 'ياء': 'يَاء'
+  };
+
+  const SAY_WORD = {
+    'ثعلب': 'ثَعْلَب', 'ثوم': 'ثُوم', 'ثور': 'ثَوْر',
+    'ذئب': 'ذِئْب', 'ذرة': 'ذُرَّة', 'ذهب': 'ذَهَب',
+    'ضفدع': 'ضِفْدَع', 'ضرس': 'ضِرْس', 'ضوء': 'ضَوْء',
+    'ظرف': 'ظَرْف', 'ظبي': 'ظَبْي', 'ظفر': 'ظُفْر',
+    'عين': 'عَيْن', 'عنب': 'عِنَب', 'عصفور': 'عُصْفُور',
+    'غزال': 'غَزَال', 'غيمة': 'غَيْمَة', 'غيتار': 'غِيتَار',
+    'قمر': 'قَمَر', 'قلم': 'قَلَم', 'قطة': 'قِطَّة',
+    'أذن': 'أُذُن', 'لؤلؤة': 'لُؤْلُؤَة', 'ياسمين': 'يَاسَمِين', 'برتقال': 'بُرْتُقَال'
+  };
+
+  function sayName(L) { return SAY_NAME[L.name] || L.name; }
+  function sayWord(w) { return SAY_WORD[w] || w; }
+
+
   const LETTERS = [
     { ch: 'أ', name: 'ألف', sound: 'أَ', words: [['أرنب', '🐰'], ['أسد', '🦁'], ['أذن', '👂']] },
     { ch: 'ب', name: 'باء', sound: 'بَ', words: [['بطة', '🦆'], ['بيت', '🏠'], ['برتقال', '🍊']] },
@@ -206,12 +231,12 @@
     body.innerHTML = letterHtml(L, index);
 
     body.querySelector('#lt-say').addEventListener('click', () => {
-      V.speak(L.name + '، صوتها ' + L.sound + '، زي ' + L.words[0][0]);
+      V.speak(sayName(L) + '، صوتها ' + L.sound + '، زي ' + sayWord(L.words[0][0]));
     });
 
     body.querySelectorAll('[data-word]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        V.speak(btn.dataset.word);
+        V.speak(sayWord(btn.dataset.word));
       });
     });
 
@@ -227,7 +252,7 @@
 
     if (announce) {
       setTimeout(() => {
-        V.speak('حرف ' + L.name + '، ' + L.sound + '، زي ' + L.words[0][0]);
+        V.speak('حرف ' + sayName(L) + '، ' + L.sound + '، زي ' + sayWord(L.words[0][0]));
       }, 280);
     }
   }
@@ -249,7 +274,7 @@
     wrap.hidden = false;
     hint.textContent = 'امشي بإيدك على الحرف كله. لو خرجت عن الرسمة مش مشكلة، كمّل.';
     doneEl.textContent = '';
-    V.speak('امشي بإيدك على حرف ' + L.name);
+    V.speak('امشي بإيدك على حرف ' + sayName(L));
 
     const rect = cv.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -409,7 +434,7 @@
       slots.appendChild(s);
     });
 
-    V.speak(item.w);
+    V.speak(sayWord(item.w));
 
     tiles.forEach((ch) => {
       const b = document.createElement('button');
