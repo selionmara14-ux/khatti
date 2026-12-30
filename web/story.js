@@ -414,6 +414,15 @@
     });
   }
 
+  const ORDER = ['letters', 'numbers', 'pencil', 'story', 'bedtime', 'parents', 'book', 'settings', 'relax', 'draw', 'calm', 'lessons', 'support', 'media'];
+  const homeRowNow = document.querySelector('#home .home-row');
+  if (homeRowNow) {
+    ORDER.forEach((id) => {
+      const btn = homeRowNow.querySelector('[data-go="' + id + '"]');
+      if (btn) homeRowNow.appendChild(btn);
+    });
+  }
+
   document.addEventListener('click', (ev) => {
     const goBtn = ev.target.closest('[data-go]');
     if (!goBtn) return;
