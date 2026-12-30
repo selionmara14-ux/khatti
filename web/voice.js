@@ -38,7 +38,8 @@
   const prefs = load();
   const synth = window.speechSynthesis || null;
 
-  /* ---------- مقاطع صوتية عربية جوه التطبيق ---------- */
+  /* ---------- مقاطع مسجّلة (لو اتحطت في audio/) ---------- */
+
   const CLIP_KEYS = {
     'أهلاً يا مروة، يلا نتعلم الحروف': 'welcome',
     'أحسنت': 'bravo',
@@ -50,6 +51,8 @@
   };
   const clipUrls = {};
   const clipAudio = typeof Audio === 'function' ? new Audio() : null;
+  const clipMissing = {};
+  let clipsOn = false;
 
   function clipKey(body) {
     const bare = String(body || '').replace(/[!؟.،]/g, '').trim();
@@ -60,22 +63,49 @@
     return '';
   }
 
-  function clipUrl(key) {
-    if (!key) return '';
-    if (!clipUrls[key]) clipUrls[key] = 'audio/' + key + '.mp3';
-    return clipUrls[key];
+  function loadClips() {
+    if (typeof fetch !== 'function' || !clipAudio) return;
+    fetch('audio/manifest.json', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (list) { if (list && list.length) clipsOn = true; })
+      .catch(function () {});
   }
 
   function playClip(key) {
-    if (!key || !clipAudio) return false;
+    if (!key || !clipAudio || clipMissing[key]) return false;
+    if (!clipUrls[key]) clipUrls[key] = 'audio/' + key + '.mp3';
     try {
       clipAudio.pause();
-      clipAudio.src = clipUrl(key);
+      clipAudio.src = clipUrls[key];
       clipAudio.currentTime = 0;
+      clipAudio.onerror = function () { clipMissing[key] = true; };
       const p = clipAudio.play();
-      if (p && p.catch) p.catch(function () {});
+      if (p && p.catch) p.catch(function () { clipMissing[key] = true; });
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------- لو مفيش صوت عربي على الجهاز ---------- */
+
+  let helpShown = false;
+
+  function voiceHelp() {
+    if (helpShown) return;
+    helpShown = true;
+    if (!document.getElementById('voice-help-style')) {
+      const st = document.createElement('style');
+      st.id = 'voice-help-style';
+      st.textContent = '.voice-help{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:#fffdf7;border:1px solid #e6dcc6;border-radius:18px;box-shadow:0 10px 26px rgba(90,72,40,.16);padding:12px 14px;font-family:inherit;color:#4a3f2f;direction:rtl}.voice-help p{margin:0 0 6px;font-size:14px;line-height:1.6}.voice-help .vh-hint{font-size:12.5px;color:#7a6c56}.voice-help button{margin-top:4px;border:0;background:#5b7f4e;color:#fff;border-radius:12px;padding:7px 16px;font-family:inherit;font-size:13px}';
+      document.head.appendChild(st);
+    }
+    const el = document.createElement('div');
+    el.className = 'voice-help';
+    el.id = 'voice-help';
+    el.innerHTML = '<p>الصوت العربي مش متسطّب على الجهاز.</p><p class="vh-hint">تقدري تنزّليه من: إعدادات ← اللغة والإدخال ← تحويل النص لكلام ← تحميل صوت عربي.</p><button type="button">تمام</button>';
+    el.querySelector('button').addEventListener('click', function () { el.remove(); });
+    document.body.appendChild(el);
   }
 
   let voice = null;
@@ -87,7 +117,9 @@
   function pick() {
     if (!synth) return null;
     const list = synth.getVoices() || [];
-    voice = list.find((v) => /^ar/i.test(v.lang)) || null;
+    const arabic = list.filter((v) => /^ar/i.test(v.lang));
+    const eg = arabic.filter((v) => /^ar[-_]?eg/i.test(v.lang))[0];
+    voice = eg || arabic[0] || null;
     return voice;
   }
 
@@ -122,13 +154,16 @@
     if (!prefs.on) return false;
     const body = String(text || '').replace(/\s+/g, ' ').trim();
     if (!body) return false;
-    if (!synth && !playClip(opts.clip || clipKey(body))) {
-      notice('الصوت مش متاح على الجهاز ده.');
+    const clip = opts.clip || clipKey(body);
+    if (clipsOn && clip && playClip(clip)) return true;
+    if (!synth) {
+      voiceHelp();
       return false;
     }
     if (!pick() && !warned) {
       warned = true;
-      notice('مفيش صوت عربي على الجهاز — الكلام هيطلع بصوت تاني.');
+      notice('الصوت العربي مش متسطّب — بنقرا بصوت تاني مؤقتًا.');
+      voiceHelp();
     }
     const now = Date.now();
     if (body === lastText && now - lastAt < 1500) return false;
@@ -136,7 +171,7 @@
     lastAt = now;
     try { synth.cancel(); } catch (e) {}
     const say = new SpeechSynthesisUtterance(body);
-    say.lang = 'ar-EG';
+    say.lang = voice ? voice.lang : 'ar-EG';
     if (voice) say.voice = voice;
     say.rate = opts.rate || prefs.rate;
     say.pitch = 1.05;
@@ -253,6 +288,7 @@
   }
 
   function boot() {
+    loadClips();
     watchScreens();
     watchToast();
     bindSettings();
@@ -265,6 +301,7 @@
     cheer,
     notice,
     playClip,
+    voiceHelp,
     get on() { return prefs.on; },
   };
 
