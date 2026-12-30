@@ -2,7 +2,7 @@
 
 /* خَطّي — كاش كامل عشان التطبيق يفتح من غير إنترنت */
 
-const CACHE = 'khatti-v12';
+const CACHE = 'khatti-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -90,15 +90,14 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((hit) => {
-      if (hit) return hit;
-      return fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
         if (response && response.ok && response.type === 'basic') {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
         }
         return response;
-      }).catch(() => caches.match('./offline.html'));
-    })
+      })
+      .catch(() => caches.match(request).then((hit) => hit || caches.match('./offline.html')))
   );
 });
