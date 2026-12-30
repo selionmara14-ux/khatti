@@ -90,10 +90,17 @@
   /* ---------- لو مفيش صوت عربي على الجهاز ---------- */
 
   let helpShown = false;
+  const HELP_KEY = 'khatti.voiceHelpAt';
+  const HELP_GAP = 3 * 24 * 60 * 60 * 1000;
 
   function voiceHelp() {
     if (helpShown) return;
     helpShown = true;
+    try {
+      const last = Number(localStorage.getItem(HELP_KEY) || 0);
+      if (last && Date.now() - last < HELP_GAP) return;
+      localStorage.setItem(HELP_KEY, String(Date.now()));
+    } catch (e) {}
     if (!document.getElementById('voice-help-style')) {
       const st = document.createElement('style');
       st.id = 'voice-help-style';
