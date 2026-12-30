@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#fbf6ec" />
+<meta name="description" content="خَطّي — ورقة كتابة رقمية تساعد الطفل يكتب بإيده ويشوف خطه نضيف." />
+<title>خَطّي</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+<div class="app">
+
+  <!-- أول مرة: اسم الطفل وصورته -->
+  <section class="screen" id="setup">
+    <div class="setup-head">
+      <h1 class="logo small">خَطّي</h1>
+      <p class="tagline">قبل ما نبدأ… إنت مين؟</p>
+    </div>
+    <label class="field">
+      <span>اسمك</span>
+      <input id="name-input" class="name-input" type="text" maxlength="18" placeholder="اكتب اسمك هنا" autocomplete="off" />
+    </label>
+    <div class="field">
+      <span>اختار صورتك</span>
+      <div class="avatars" id="avatars"></div>
+    </div>
+    <button class="big-btn small-btn" id="setup-done"><span class="big-emoji">🚀</span><span>يلا نبدأ</span></button>
+  </section>
+
+  <!-- البداية -->
+  <section class="screen is-active" id="home">
+    <div class="home-head">
+      <div class="avatar-big" id="home-avatar">🦊</div>
+      <h1 class="logo">خَطّي</h1>
+      <p class="tagline" id="home-greeting">أهلاً!</p>
+    </div>
+    <button class="big-btn" data-go="write">
+      <span class="big-emoji">✏️</span>
+      <span>اكتب</span>
+    </button>
+    <div class="home-row">
+      <button class="mid-btn" data-go="book"><span class="mid-emoji">📖</span>كتابي</button>
+      <button class="mid-btn" data-go="settings"><span class="mid-emoji">⚙️</span>إعدادات</button>
+    </div>
+    <div class="badges-strip" id="home-badges"></div>
+    <p class="foot-note">كل حاجة على جهازك… الصوت بس هو اللي بيحتاج إنترنت</p>
+  </section>
+
+  <!-- الكتابة -->
+  <section class="screen" id="write">
+    <header class="bar">
+      <button class="round" data-go="home" aria-label="رجوع">→</button>
+      <h2>اكتب</h2>
+      <button class="round" data-action="undo" aria-label="تراجع">↶</button>
+    </header>
+    <div class="paper" id="paper">
+      <canvas id="pad-base"></canvas>
+      <canvas id="pad-live"></canvas>
+      <span class="paper-name" id="paper-name"></span>
+    </div>
+    <div class="dock">
+      <button class="dock-btn" data-action="clear"><span>🧽</span>امسح</button>
+      <button class="dock-btn" data-go="compare"><span>👀</span>قبل وبعد</button>
+      <button class="dock-btn" data-action="voice"><span>🎤</span>صوت</button>
+      <button class="dock-btn is-main" data-action="save"><span>💾</span>احفظ</button>
+    </div>
+    <div class="voice" id="voice-panel">
+      <div class="voice-head">
+        <span>اكتب بصوتك</span>
+        <button class="round small" id="voice-close" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="hint">اتكلم بالعربي والنص هيظهر هنا. الكتابة بالصوت بتبعت الصوت لسيرفر المتصفح عشان يحوّله كلام — ده الجزء الوحيد اللي محتاج إنترنت، والباقي كله على جهازك.</p>
+      <div class="voice-text" id="voice-text">…</div>
+      <div class="voice-actions">
+        <button class="wide-btn" id="voice-start"><span>🎤</span>ابدأ الكلام</button>
+        <button class="wide-btn" id="voice-add"><span>✍️</span>أضف للورقة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- قبل وبعد -->
+  <section class="screen" id="compare">
+    <header class="bar">
+      <button class="round" data-go="write" aria-label="رجوع">→</button>
+      <h2>قبل وبعد</h2>
+      <button class="round" data-action="ghost" aria-label="تكبير">🔍</button>
+    </header>
+    <div class="seg modes" id="cmp-modes">
+      <button data-mode="smooth">منعّم</button>
+      <button data-mode="clean" class="is-on">منسّق</button>
+    </div>
+    <div class="cmp-stack">
+      <div class="cmp-pane">
+        <span class="cmp-tag">قبل</span>
+        <canvas id="cmp-raw"></canvas>
+      </div>
+      <div class="cmp-pane">
+        <span class="cmp-tag">بعد</span>
+        <canvas id="cmp-clean"></canvas>
+      </div>
+    </div>
+    <div class="cmp-tools">
+      <span class="zoom-label">تكبير</span>
+      <input type="range" id="cmp-zoom" min="1" max="3" step="0.5" value="1" />
+    </div>
+    <div class="dock">
+      <button class="dock-btn" data-action="save"><span>💾</span>احفظ</button>
+      <button class="dock-btn" data-action="png"><span>🖼️</span>صورة</button>
+      <button class="dock-btn" data-action="pdf"><span>📄</span>PDF</button>
+    </div>
+  </section>
+
+  <!-- كتابي -->
+  <section class="screen" id="book">
+    <header class="bar">
+      <button class="round" data-go="home" aria-label="رجوع">→</button>
+      <h2>كتابي</h2>
+      <button class="round" data-go="badges" aria-label="الشارات">🏅</button>
+    </header>
+    <div class="book-empty" id="book-empty">
+      <p class="empty-emoji">📖</p>
+      <p>لسه مفيش صفحات.</p>
+      <p class="empty-hint">اكتب أول صفحة وارجع هنا.</p>
+    </div>
+    <div class="grid" id="book-grid"></div>
+    <button class="wide-btn" data-action="book-pdf"><span>📄</span>صدّر الكتاب كله PDF</button>
+  </section>
+
+  <!-- الشارات -->
+  <section class="screen" id="badges">
+    <header class="bar">
+      <button class="round" data-go="book" aria-label="رجوع">→</button>
+      <h2>شاراتي</h2>
+      <span class="bar-spacer"></span>
+    </header>
+    <p class="badges-count" id="badges-count"></p>
+    <div class="badges-list" id="badges-list"></div>
+    <p class="note">الشارات بتتفتح بالمحاولة والتجربة، مش بالدرجات.</p>
+  </section>
+
+  <!-- الإعدادات -->
+  <section class="screen" id="settings">
+    <header class="bar">
+      <button class="round" data-go="home" aria-label="رجوع">→</button>
+      <h2>الإعدادات</h2>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="settings-body">
+      <label class="field">
+        <span>اسم الطفل</span>
+        <input id="s-name" class="name-input" type="text" maxlength="18" autocomplete="off" />
+      </label>
+      <div class="field">
+        <span>الصورة الرمزية</span>
+        <div class="avatars" id="s-avatars"></div>
+      </div>
+      <label class="field">
+        <span>قوة التنعيم <b id="v-minCutoff">1.0</b></span>
+        <input type="range" id="s-minCutoff" min="0.3" max="3" step="0.1" />
+      </label>
+      <label class="field">
+        <span>سرعة الاستجابة <b id="v-beta">0.007</b></span>
+        <input type="range" id="s-beta" min="0.001" max="0.05" step="0.001" />
+      </label>
+      <label class="field">
+        <span>سُمك الخط <b id="v-penWidth">3.2</b></span>
+        <input type="range" id="s-penWidth" min="1.5" max="8" step="0.2" />
+      </label>
+      <div class="field">
+        <span>لون الحبر</span>
+        <div class="swatches" id="swatches">
+          <button class="swatch" data-ink="#2f6b4f" style="--c:#2f6b4f" aria-label="أخضر"></button>
+          <button class="swatch" data-ink="#2f4f6b" style="--c:#2f4f6b" aria-label="أزرق"></button>
+          <button class="swatch" data-ink="#6b3f2f" style="--c:#6b3f2f" aria-label="بني"></button>
+          <button class="swatch" data-ink="#5f4b7c" style="--c:#5f4b7c" aria-label="بنفسجي"></button>
+        </div>
+      </div>
+      <div class="field">
+        <span>إيد الكتابة</span>
+        <div class="seg" id="hand">
+          <button data-hand="right">يمين</button>
+          <button data-hand="left">شمال</button>
+        </div>
+      </div>
+      <label class="field row">
+        <span>تنسيق فوري وانت بتكتب</span>
+        <input type="checkbox" id="s-liveTidy" checked />
+      </label>
+      <div class="field">
+        <span>وضع التتبع</span>
+        <div class="seg" id="track">
+          <button data-track="any">إصبع أو قلم</button>
+          <button data-track="pen">القلم بس</button>
+        </div>
+        <p class="hint">«القلم بس» بيمنع كف الإيد إنه يرسم.</p>
+      </div>
+      <button class="danger" data-action="wipe">امسح كل البيانات</button>
+      <p class="note">الصفحات والبيانات على جهازك. الكتابة بالصوت بس هي اللي بتحتاج إنترنت.</p>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="note" style="padding:24px">التطبيق محتاج جافاسكريبت عشان تشتغل الورقة.</p></noscript>
+<script src="app.js?v=4"></script>
+<script src="relax.js?v=2"></script>
+<script src="extras.js?v=3"></script>
+</body>
+</html>
