@@ -30,6 +30,9 @@
     moon: '<path d="M16.5 4a8 8 0 1 0 3.5 12.6A7 7 0 0 1 16.5 4z"/>',
     family: '<circle cx="8.5" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-2.8 2-4.6 4.5-4.6S13 16.2 13 19"/><path d="M13.4 19c0-2.2 1.4-3.6 3.1-3.6S19 16.8 19 19"/>',
     relax: '<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="3.4"/>',
+    sound: '<path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/>',
+    arrow: '<path d="M4 12h14"/><path d="M13 7l5 5-5 5"/>',
+    words: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/>',
   };
 
   function icon(name, size) {
@@ -49,6 +52,8 @@
 
   const CSS = `
     .ic { display: block; margin: 0 auto 2px; }
+    .big-emoji svg { width: 46px; height: 46px; margin: 0 auto; }
+    .mid-emoji svg { width: 22px; height: 22px; margin: 0 auto; }
     .hero-card { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 24px; padding: 12px 14px; box-shadow: 0 8px 20px rgba(95,75,124,.1); }
     .hero-card .mascot-svg { width: 58px; height: 58px; flex: 0 0 auto; animation: bob 3.6s ease-in-out infinite; }
     .hero-card .txt { flex: 1; }
@@ -343,12 +348,44 @@
   function watchLetterBody() {
     const body = document.getElementById('lt-body');
     if (!body) return;
-    new MutationObserver(() => mascotLine()).observe(body, { childList: true });
+    new MutationObserver(() => {
+      mascotLine();
+      drawActionIcons();
+    }).observe(body, { childList: true });
     mascotLine();
+    drawActionIcons();
+  }
+
+  function drawBigIcon() {
+    const big = document.querySelector('#home .big-btn .big-emoji');
+    if (big && !big.dataset.iconDone) {
+      big.innerHTML = icon('pencil', 46);
+      big.dataset.iconDone = '1';
+    }
+  }
+
+  const ACTION_ICONS = [
+    ['🔊', 'sound'],
+    ['✍️', 'pencil'],
+    ['🧩', 'words'],
+    ['➡️', 'arrow'],
+  ];
+
+  function drawActionIcons() {
+    const body = document.getElementById('lt-body');
+    if (!body) return;
+    Array.prototype.forEach.call(body.querySelectorAll('.mid-emoji'), (span) => {
+      if (span.dataset.iconDone) return;
+      const key = ACTION_ICONS.filter((pair) => span.textContent.indexOf(pair[0]) !== -1)[0];
+      if (!key) return;
+      span.innerHTML = icon(key[1], 22);
+      span.dataset.iconDone = '1';
+    });
   }
 
   function boot() {
     heroCard();
+    drawBigIcon();
     garden();
     drawIcons();
     wrapCheer();
