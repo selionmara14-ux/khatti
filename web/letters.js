@@ -1,6 +1,6 @@
 'use strict';
 
-/* خَطّي — تعلّم الحروف: أشكال الحرف، تمرين المشي على الحرف، وكلمات من الحروف */
+/* خَطّي — تعلّم الحروف: صفحة كاملة لكل حرف بالترتيب من الألف للياء */
 
 (function () {
   const V = window.khattiVoice || { speak: function () {}, cheer: function () {}, notice: function () {} };
@@ -8,34 +8,34 @@
   const NO_JOIN = ['ا', 'د', 'ذ', 'ر', 'ز', 'و'];
 
   const LETTERS = [
-    { ch: 'أ', name: 'ألف', sound: 'أَ', word: 'أرنب', emoji: '🐰' },
-    { ch: 'ب', name: 'باء', sound: 'بَ', word: 'بطة', emoji: '🦆' },
-    { ch: 'ت', name: 'تاء', sound: 'تَ', word: 'تفاح', emoji: '🍎' },
-    { ch: 'ث', name: 'ثاء', sound: 'ثَ', word: 'ثعلب', emoji: '🦊' },
-    { ch: 'ج', name: 'جيم', sound: 'جَ', word: 'جمل', emoji: '🐪' },
-    { ch: 'ح', name: 'حاء', sound: 'حَ', word: 'حصان', emoji: '🐴' },
-    { ch: 'خ', name: 'خاء', sound: 'خَ', word: 'خروف', emoji: '🐑' },
-    { ch: 'د', name: 'دال', sound: 'دَ', word: 'ديك', emoji: '🐓' },
-    { ch: 'ذ', name: 'ذال', sound: 'ذَ', word: 'ذئب', emoji: '🐺' },
-    { ch: 'ر', name: 'راء', sound: 'رَ', word: 'ريشة', emoji: '🪶' },
-    { ch: 'ز', name: 'زاي', sound: 'زَ', word: 'زرافة', emoji: '🦒' },
-    { ch: 'س', name: 'سين', sound: 'سَ', word: 'سمكة', emoji: '🐟' },
-    { ch: 'ش', name: 'شين', sound: 'شَ', word: 'شمس', emoji: '☀️' },
-    { ch: 'ص', name: 'صاد', sound: 'صَ', word: 'صقر', emoji: '🦅' },
-    { ch: 'ض', name: 'ضاد', sound: 'ضَ', word: 'ضفدع', emoji: '🐸' },
-    { ch: 'ط', name: 'طاء', sound: 'طَ', word: 'طاووس', emoji: '🦚' },
-    { ch: 'ظ', name: 'ظاء', sound: 'ظَ', word: 'ظرف', emoji: '✉️' },
-    { ch: 'ع', name: 'عين', sound: 'عَ', word: 'عصفور', emoji: '🐦' },
-    { ch: 'غ', name: 'غين', sound: 'غَ', word: 'غزال', emoji: '🦌' },
-    { ch: 'ف', name: 'فاء', sound: 'فَ', word: 'فيل', emoji: '🐘' },
-    { ch: 'ق', name: 'قاف', sound: 'قَ', word: 'قمر', emoji: '🌙' },
-    { ch: 'ك', name: 'كاف', sound: 'كَ', word: 'كتاب', emoji: '📖' },
-    { ch: 'ل', name: 'لام', sound: 'لَ', word: 'ليمون', emoji: '🍋' },
-    { ch: 'م', name: 'ميم', sound: 'مَ', word: 'موز', emoji: '🍌' },
-    { ch: 'ن', name: 'نون', sound: 'نَ', word: 'نحلة', emoji: '🐝' },
-    { ch: 'ه', name: 'هاء', sound: 'هَ', word: 'هاتف', emoji: '📱' },
-    { ch: 'و', name: 'واو', sound: 'وَ', word: 'وردة', emoji: '🌹' },
-    { ch: 'ي', name: 'ياء', sound: 'يَ', word: 'يد', emoji: '✋' },
+    { ch: 'أ', name: 'ألف', sound: 'أَ', words: [['أرنب', '🐰'], ['أسد', '🦁'], ['أذن', '👂']] },
+    { ch: 'ب', name: 'باء', sound: 'بَ', words: [['بطة', '🦆'], ['بيت', '🏠'], ['برتقال', '🍊']] },
+    { ch: 'ت', name: 'تاء', sound: 'تَ', words: [['تفاح', '🍎'], ['تمساح', '🐊'], ['توت', '🫐']] },
+    { ch: 'ث', name: 'ثاء', sound: 'ثَ', words: [['ثعلب', '🦊'], ['ثوم', '🧄'], ['ثور', '🐂']] },
+    { ch: 'ج', name: 'جيم', sound: 'جَ', words: [['جمل', '🐪'], ['جزر', '🥕'], ['جبل', '⛰️']] },
+    { ch: 'ح', name: 'حاء', sound: 'حَ', words: [['حصان', '🐴'], ['حوت', '🐳'], ['حذاء', '👟']] },
+    { ch: 'خ', name: 'خاء', sound: 'خَ', words: [['خروف', '🐑'], ['خيار', '🥒'], ['خبز', '🍞']] },
+    { ch: 'د', name: 'دال', sound: 'دَ', words: [['ديك', '🐓'], ['دب', '🐻'], ['دلو', '🪣']] },
+    { ch: 'ذ', name: 'ذال', sound: 'ذَ', words: [['ذئب', '🐺'], ['ذرة', '🌽'], ['ذهب', '🪙']] },
+    { ch: 'ر', name: 'راء', sound: 'رَ', words: [['ريشة', '🪶'], ['روبوت', '🤖'], ['رقم', '🔢']] },
+    { ch: 'ز', name: 'زاي', sound: 'زَ', words: [['زرافة', '🦒'], ['زهرة', '🌸'], ['زيتون', '🫒']] },
+    { ch: 'س', name: 'سين', sound: 'سَ', words: [['سمكة', '🐟'], ['ساعة', '⌚'], ['سيارة', '🚗']] },
+    { ch: 'ش', name: 'شين', sound: 'شَ', words: [['شمس', '☀️'], ['شجرة', '🌳'], ['شمعة', '🕯️']] },
+    { ch: 'ص', name: 'صاد', sound: 'صَ', words: [['صقر', '🦅'], ['صندوق', '📦'], ['صاروخ', '🚀']] },
+    { ch: 'ض', name: 'ضاد', sound: 'ضَ', words: [['ضفدع', '🐸'], ['ضرس', '🦷'], ['ضوء', '💡']] },
+    { ch: 'ط', name: 'طاء', sound: 'طَ', words: [['طاووس', '🦚'], ['طماطم', '🍅'], ['طيارة', '✈️']] },
+    { ch: 'ظ', name: 'ظاء', sound: 'ظَ', words: [['ظرف', '✉️'], ['ظبي', '🦌'], ['ظفر', '💅']] },
+    { ch: 'ع', name: 'عين', sound: 'عَ', words: [['عصفور', '🐦'], ['عنب', '🍇'], ['عين', '👁️']] },
+    { ch: 'غ', name: 'غين', sound: 'غَ', words: [['غزال', '🦌'], ['غيمة', '☁️'], ['غيتار', '🎸']] },
+    { ch: 'ف', name: 'فاء', sound: 'فَ', words: [['فيل', '🐘'], ['فراولة', '🍓'], ['فانوس', '🏮']] },
+    { ch: 'ق', name: 'قاف', sound: 'قَ', words: [['قمر', '🌙'], ['قلم', '✏️'], ['قطة', '🐱']] },
+    { ch: 'ك', name: 'كاف', sound: 'كَ', words: [['كتاب', '📖'], ['كرة', '⚽'], ['كوب', '🥤']] },
+    { ch: 'ل', name: 'لام', sound: 'لَ', words: [['ليمون', '🍋'], ['لؤلؤة', '🦪'], ['لعبة', '🧸']] },
+    { ch: 'م', name: 'ميم', sound: 'مَ', words: [['موز', '🍌'], ['مفتاح', '🔑'], ['مظلة', '☂️']] },
+    { ch: 'ن', name: 'نون', sound: 'نَ', words: [['نحلة', '🐝'], ['نجمة', '⭐'], ['نظارة', '👓']] },
+    { ch: 'ه', name: 'هاء', sound: 'هَ', words: [['هاتف', '📱'], ['هدية', '🎁'], ['هلال', '🌙']] },
+    { ch: 'و', name: 'واو', sound: 'وَ', words: [['وردة', '🌹'], ['ولد', '👦'], ['وسادة', '🛏️']] },
+    { ch: 'ي', name: 'ياء', sound: 'يَ', words: [['يد', '✋'], ['ياسمين', '🌼'], ['يمامة', '🕊️']] },
   ];
 
   const WORDS = [
@@ -57,9 +57,12 @@
   function load() {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { learned: Array.isArray(raw.learned) ? raw.learned : [] };
+      return {
+        learned: Array.isArray(raw.learned) ? raw.learned : [],
+        at: typeof raw.at === 'number' ? raw.at : 0,
+      };
     } catch (e) {
-      return { learned: [] };
+      return { learned: [], at: 0 };
     }
   }
 
@@ -86,37 +89,27 @@
     return [['منفصل', ch], ['أول', ch + 'ـ'], ['وسط', 'ـ' + ch + 'ـ'], ['آخر', fin]];
   }
 
-  /* ---------- الشكل ---------- */
-
   const CSS = `
-    .lt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .lt-tile {
-      position: relative; border: 0; border-radius: 18px; background: #fff; color: #5f4b7c;
-      font-family: inherit; font-size: 26px; font-weight: 700; padding: 12px 0 8px;
-      box-shadow: 0 6px 16px rgba(95,75,124,.1); cursor: pointer;
-    }
-    .lt-tile small { display: block; font-size: 11px; font-weight: 400; color: #9a8fab; margin-top: 2px; }
-    .lt-tile.done { background: #e6f1ea; color: #2f6b4f; }
-    .lt-tile.done small { color: #2f6b4f; }
-    .lt-tile .tick { position: absolute; top: 4px; left: 6px; font-size: 12px; }
-    .lt-hero { background: #fff; border-radius: 24px; padding: 16px; text-align: center; box-shadow: 0 6px 16px rgba(95,75,124,.1); }
-    .lt-hero .glyph { font-size: 84px; line-height: 1.15; color: #5f4b7c; }
-    .lt-hero .name { font-size: 20px; font-weight: 700; color: #2f6b4f; }
-    .lt-hero .sound { font-size: 15px; color: #9a8fab; margin-top: 2px; }
+    .lt-hero { background: #fff; border-radius: 24px; padding: 14px; text-align: center; box-shadow: 0 6px 16px rgba(95,75,124,.1); }
+    .lt-hero .glyph { font-size: 76px; line-height: 1.15; color: #5f4b7c; }
+    .lt-hero .name { font-size: 19px; font-weight: 700; color: #2f6b4f; }
+    .lt-hero .sound { font-size: 14px; color: #9a8fab; margin-top: 2px; }
     .lt-forms { display: flex; gap: 8px; }
-    .lt-form { flex: 1; background: #fff; border-radius: 16px; padding: 10px 6px; text-align: center; box-shadow: 0 4px 12px rgba(95,75,124,.08); }
-    .lt-form .g { font-size: 26px; color: #5f4b7c; }
+    .lt-form { flex: 1; background: #fff; border-radius: 16px; padding: 8px 4px; text-align: center; box-shadow: 0 4px 12px rgba(95,75,124,.08); }
+    .lt-form .g { font-size: 24px; color: #5f4b7c; }
     .lt-form .l { display: block; font-size: 11px; color: #9a8fab; margin-top: 2px; }
-    .lt-word { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 20px; padding: 12px 14px; box-shadow: 0 6px 16px rgba(95,75,124,.1); }
-    .lt-word .pic { font-size: 40px; }
-    .lt-word b { display: block; font-size: 20px; color: #453d52; }
-    .lt-word span { font-size: 13px; color: #9a8fab; }
+    .lt-words { display: flex; gap: 8px; }
+    .lt-word { flex: 1; border: 0; background: #fff; border-radius: 16px; padding: 10px 4px; font-family: inherit; text-align: center; box-shadow: 0 4px 12px rgba(95,75,124,.08); cursor: pointer; }
+    .lt-word .pic { font-size: 26px; display: block; }
+    .lt-word b { display: block; font-size: 14px; color: #453d52; margin-top: 4px; }
     .lt-actions { display: flex; gap: 10px; }
     .lt-actions button { flex: 1; }
-    .trace-wrap { position: relative; background: #fff; border-radius: 22px; box-shadow: 0 6px 16px rgba(95,75,124,.1); overflow: hidden; }
-    .trace-wrap canvas { display: block; width: 100%; height: 300px; touch-action: none; }
-    .trace-hint { text-align: center; font-size: 15px; color: #6f6580; margin: 0; }
-    .trace-done { text-align: center; font-size: 17px; font-weight: 700; color: #2f6b4f; margin: 0; min-height: 24px; }
+    .trace-wrap { background: #fff; border-radius: 22px; box-shadow: 0 6px 16px rgba(95,75,124,.1); overflow: hidden; }
+    .trace-wrap canvas { display: block; width: 100%; height: 270px; touch-action: none; }
+    .trace-hint { text-align: center; font-size: 14px; color: #6f6580; margin: 0; }
+    .trace-done { text-align: center; font-size: 16px; font-weight: 700; color: #2f6b4f; margin: 0; min-height: 22px; }
+    .lt-step { text-align: center; font-size: 12px; color: #9a8fab; margin: 0; }
+    #letters > .mid-btn, #letters .lt-actions .mid-btn { flex: 0 0 auto; }
     .wd-list { display: flex; flex-direction: column; gap: 10px; }
     .wd-card { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px; padding: 12px 14px; border: 0; font-family: inherit; text-align: right; box-shadow: 0 6px 16px rgba(95,75,124,.1); cursor: pointer; }
     .wd-card .pic { font-size: 32px; }
@@ -129,18 +122,6 @@
     .wd-tiles { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .wd-tile { width: 52px; height: 56px; border: 0; border-radius: 14px; background: #fff; font-family: inherit; font-size: 26px; color: #5f4b7c; box-shadow: 0 4px 12px rgba(95,75,124,.12); cursor: pointer; }
     .wd-tile.used { opacity: .3; }
-    .voice-note {
-      position: fixed; left: 16px; right: 16px; bottom: 18px; z-index: 80; background: #5f4b7c; color: #fff;
-      padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.6; text-align: center;
-      opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s; pointer-events: none;
-    }
-    .voice-note.is-on { opacity: 1; transform: translateY(0); }
-    #voice-card .toggle { width: 100%; border: 0; border-radius: 14px; padding: 12px; font-family: inherit; font-weight: 700; font-size: 15px; background: #eee8f4; color: #5f4b7c; }
-    #voice-card .toggle.is-on { background: #e6f1ea; color: #2f6b4f; }
-    #voice-card .field-label { display: block; margin: 12px 0 8px; font-size: 14px; color: #6f6580; }
-    #voice-card .chips { display: flex; gap: 8px; }
-    #voice-card .chip { flex: 1; border: 0; border-radius: 12px; padding: 10px; font-family: inherit; font-size: 14px; background: #eee8f4; color: #5f4b7c; }
-    #voice-card .chip.is-on { background: #2f6b4f; color: #fff; }
   `;
 
   const style = document.createElement('style');
@@ -149,13 +130,13 @@
 
   const app = document.querySelector('.app');
 
-  function section(id, title) {
+  function section(id, title, back) {
     const el = document.createElement('section');
     el.className = 'screen';
     el.id = id;
     el.innerHTML = `
       <header class="bar">
-        <button class="round" data-go="home" aria-label="رجوع">→</button>
+        <button class="round" data-go="${back || 'home'}" aria-label="رجوع">→</button>
         <h2>${title}</h2>
         <span class="bar-spacer"></span>
       </header>`;
@@ -163,10 +144,17 @@
     return el;
   }
 
+  function goScreen(name) {
+    Array.prototype.forEach.call(document.querySelectorAll('.screen'), (el) => {
+      el.classList.toggle('is-active', el.id === name);
+    });
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- زر القسم في الشاشة الرئيسية ---------- */
 
   const homeRow = document.querySelector('#home .home-row');
-  if (homeRow && !document.querySelector('[data-go="letters"]')) {
+  if (homeRow && !homeRow.querySelector('[data-go="letters"]')) {
     const btn = document.createElement('button');
     btn.className = 'mid-btn';
     btn.dataset.go = 'letters';
@@ -174,60 +162,27 @@
     homeRow.insertBefore(btn, homeRow.firstChild);
   }
 
-  /* ---------- قائمة الحروف ---------- */
-
-  const listSec = section('letters', 'تعلّم الحروف');
-  listSec.innerHTML += `
-    <p class="hint">٢٨ حرف بالترتيب. دوس على الحرف تشوف شكله وتسمع اسمه، وبعدين امشي بإيدك عليه.</p>
-    <div class="lt-grid" id="lt-grid"></div>
-    <button class="mid-btn" data-go="words"><span class="mid-emoji">🧩</span>كلمات من الحروف</button>`;
-
-  const grid = listSec.querySelector('#lt-grid');
-
-  function renderGrid() {
-    grid.innerHTML = '';
-    LETTERS.forEach((L) => {
-      const tile = document.createElement('button');
-      tile.className = 'lt-tile' + (learned(L.ch) ? ' done' : '');
-      tile.dataset.letter = L.ch;
-      tile.innerHTML = '<span class="tick">' + (learned(L.ch) ? '✓' : '') + '</span>' + L.ch + '<small>' + L.name + '</small>';
-      grid.appendChild(tile);
-    });
-  }
-
   /* ---------- صفحة الحرف ---------- */
 
-  const letterSec = section('letter', 'حرف');
-  const letterHead = letterSec.querySelector('.bar');
-  letterHead.innerHTML = `
-    <button class="round" data-go="letters" aria-label="رجوع">→</button>
-    <h2 id="lt-title">حرف</h2>
-    <span class="bar-spacer"></span>`;
+  const letterSec = section('letters', 'حرف');
+  let index = Math.max(0, Math.min(LETTERS.length - 1, store.at || 0));
 
-  const letterBox = document.createElement('div');
-  letterBox.style.display = 'flex';
-  letterBox.style.flexDirection = 'column';
-  letterBox.style.gap = '12px';
-  letterSec.appendChild(letterBox);
-
-  let current = 0;
-  let trace = null;
-
-  function letterHtml(L) {
+  function letterHtml(L, i) {
     const forms = formsOf(L.ch)
       .map((f) => '<div class="lt-form"><div class="g">' + f[1] + '</div><span class="l">' + f[0] + '</span></div>')
       .join('');
+    const words = L.words
+      .map((w) => '<button class="lt-word" type="button" data-word="' + w[0] + '"><span class="pic">' + w[1] + '</span><b>' + w[0] + '</b></button>')
+      .join('');
     return `
+      <p class="lt-step">حرف ${i + 1} من ${LETTERS.length}</p>
       <div class="lt-hero">
         <div class="glyph">${L.ch}</div>
         <div class="name">${L.name}</div>
-        <div class="sound">صوتها: ${L.sound} — زي ${L.word} ${L.emoji}</div>
+        <div class="sound">صوتها: ${L.sound}</div>
       </div>
       <div class="lt-forms">${forms}</div>
-      <div class="lt-word">
-        <div class="pic">${L.emoji}</div>
-        <div><b>${L.word}</b><span>كلمة تبدأ بحرف ${L.name}</span></div>
-      </div>
+      <div class="lt-words">${words}</div>
       <div class="lt-actions">
         <button class="mid-btn" id="lt-say" type="button"><span class="mid-emoji">🔊</span>اسمع الحرف</button>
         <button class="mid-btn" id="lt-trace-btn" type="button"><span class="mid-emoji">✍️</span>امشي على الحرف</button>
@@ -236,54 +191,65 @@
       <p class="trace-hint" id="lt-hint">دوس «امشي على الحرف» وارسم الحرف بإيدك فوق الرسمة.</p>
       <p class="trace-done" id="lt-done"></p>
       <div class="lt-actions">
-        <button class="mid-btn" data-go="letters" type="button"><span class="mid-emoji">🔤</span>كل الحروف</button>
+        <button class="mid-btn" data-go="words" type="button"><span class="mid-emoji">🧩</span>كلمات</button>
         <button class="mid-btn" id="lt-next" type="button"><span class="mid-emoji">➡️</span>الحرف اللي بعده</button>
       </div>`;
   }
 
-  function openLetter(index) {
-    current = Math.max(0, Math.min(LETTERS.length - 1, index));
-    const L = LETTERS[current];
-    letterSec.querySelector('#lt-title').textContent = 'حرف ' + L.name;
-    letterBox.innerHTML = letterHtml(L);
-    trace = null;
-    bindLetter(L);
-  }
+  function openAt(i, announce) {
+    index = Math.max(0, Math.min(LETTERS.length - 1, i));
+    const L = LETTERS[index];
+    store.at = index;
+    save();
+    letterSec.querySelector('h2').textContent = 'حرف ' + L.name;
+    const body = letterSec.querySelector('#lt-body');
+    body.innerHTML = letterHtml(L, index);
 
-  function bindLetter(L) {
-    const sayBtn = letterBox.querySelector('#lt-say');
-    const traceBtn = letterBox.querySelector('#lt-trace-btn');
-    const nextBtn = letterBox.querySelector('#lt-next');
-
-    sayBtn.addEventListener('click', () => {
-      V.speak(L.name + '، صوتها ' + L.sound + '، زي ' + L.word);
+    body.querySelector('#lt-say').addEventListener('click', () => {
+      V.speak(L.name + '، صوتها ' + L.sound + '، زي ' + L.words[0][0]);
     });
 
-    traceBtn.addEventListener('click', () => {
-      startTrace(L);
+    body.querySelectorAll('[data-word]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        V.speak(btn.dataset.word);
+      });
     });
 
-    nextBtn.addEventListener('click', () => {
-      if (current + 1 >= LETTERS.length) {
-        V.cheer('خلصت كل الحروف');
-        goScreen('letters');
+    body.querySelector('#lt-trace-btn').addEventListener('click', () => startTrace(L));
+
+    body.querySelector('#lt-next').addEventListener('click', () => {
+      if (index + 1 >= LETTERS.length) {
+        V.cheer('خلصت الحروف كلها');
         return;
       }
-      openLetter(current + 1);
-      V.speak('حرف ' + LETTERS[current].name);
+      openAt(index + 1, true);
     });
+
+    if (announce) {
+      setTimeout(() => {
+        V.speak('حرف ' + L.name + '، ' + L.sound + '، زي ' + L.words[0][0]);
+      }, 280);
+    }
   }
+
+  const letterBody = document.createElement('div');
+  letterBody.id = 'lt-body';
+  letterBody.style.display = 'flex';
+  letterBody.style.flexDirection = 'column';
+  letterBody.style.gap = '10px';
+  letterSec.appendChild(letterBody);
 
   /* ---------- تمرين المشي على الحرف ---------- */
 
   function startTrace(L) {
-    const wrap = letterBox.querySelector('#lt-trace');
-    const cv = letterBox.querySelector('#lt-canvas');
-    const hint = letterBox.querySelector('#lt-hint');
-    const doneEl = letterBox.querySelector('#lt-done');
+    const wrap = letterSec.querySelector('#lt-trace');
+    const cv = letterSec.querySelector('#lt-canvas');
+    const hint = letterSec.querySelector('#lt-hint');
+    const doneEl = letterSec.querySelector('#lt-done');
     wrap.hidden = false;
     hint.textContent = 'امشي بإيدك على الحرف كله. لو خرجت عن الرسمة مش مشكلة، كمّل.';
     doneEl.textContent = '';
+    V.speak('امشي بإيدك على حرف ' + L.name);
 
     const rect = cv.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -357,15 +323,15 @@
       if (ratio >= 0.5) {
         const fresh = markLearned(L.ch);
         doneEl.textContent = 'تمام! مشيت على حرف ' + L.name + ' ✓';
-        hint.textContent = 'تقدر تكمّل للحرف اللي بعده.';
+        hint.textContent = 'دوس «الحرف اللي بعده» وتكمّل.';
         V.cheer(fresh ? 'خلصت حرف ' + L.name : '');
-        renderGrid();
-      } else {
-        doneEl.textContent = 'قرّب خطك على الحرف وجرّب تاني 💪';
-        V.speak('جرّب تاني وخلي خطك على الحرف');
-        ink.length = 0;
-        paint();
+        return true;
       }
+      doneEl.textContent = 'قرّب خطك على الحرف وجرّب تاني 💪';
+      V.speak('جرّب تاني وخلي خطك على الحرف');
+      ink.length = 0;
+      paint();
+      return false;
     }
 
     cv.onpointerdown = (ev) => {
@@ -422,10 +388,13 @@
 
   function openWord(item) {
     const letters = item.w.split('');
-    const tiles = letters.map((ch) => ch).sort(() => Math.random() - 0.5);
+    const tiles = letters.slice().sort(() => Math.random() - 0.5);
     let pos = 0;
     wordsBody.innerHTML = `
-      <div class="lt-word"><div class="pic">${item.emoji}</div><div><b>${item.w}</b><span>جمّع حروف الكلمة بالترتيب</span></div></div>
+      <div class="lt-word" style="display:flex;align-items:center;gap:12px;text-align:right;padding:12px 14px;">
+        <span class="pic">${item.emoji}</span>
+        <span><b>${item.w}</b><span>جمّع حروف الكلمة بالترتيب</span></span>
+      </div>
       <div class="wd-slots" id="wd-slots"></div>
       <div class="wd-tiles" id="wd-tiles"></div>
       <p class="trace-done" id="wd-done"></p>
@@ -475,30 +444,13 @@
 
   /* ---------- التشغيل ---------- */
 
-  function goScreen(name) {
-    Array.prototype.forEach.call(document.querySelectorAll('.screen'), (el) => {
-      el.classList.toggle('is-active', el.id === name);
-    });
-    window.scrollTo(0, 0);
-  }
-
   document.addEventListener('click', (ev) => {
-    const tile = ev.target.closest('[data-letter]');
-    if (tile) {
-      const index = LETTERS.map((L) => L.ch).indexOf(tile.dataset.letter);
-      if (index >= 0) {
-        openLetter(index);
-        goScreen('letter');
-      }
-      return;
-    }
     const goBtn = ev.target.closest('[data-go]');
     if (!goBtn) return;
-    const target = goBtn.dataset.go;
-    if (target === 'letters') renderGrid();
-    if (target === 'words') renderWords();
+    if (goBtn.dataset.go === 'letters') openAt(store.at || 0, true);
+    if (goBtn.dataset.go === 'words') renderWords();
   });
 
-  renderGrid();
   renderWords();
+  openAt(store.at || 0, false);
 })();
