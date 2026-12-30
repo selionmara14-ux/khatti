@@ -226,7 +226,7 @@
   if (!document.getElementById('nb-style')) {
     const st = document.createElement('style');
     st.id = 'nb-style';
-    st.textContent = '.nb-count span{transition:transform .25s ease, filter .25s ease}.nb-count span.is-counting{transform:scale(1.22);filter:drop-shadow(0 6px 10px rgba(120,95,50,.18))}';
+    st.textContent = '.lt-actions{flex-wrap:wrap}.nb-count span{transition:transform .25s ease, filter .25s ease}.nb-count span.is-counting{transform:scale(1.22);filter:drop-shadow(0 6px 10px rgba(120,95,50,.18))}';
     document.head.appendChild(st);
   }
 
@@ -270,6 +270,8 @@
       <div class="lt-actions">
         <button class="mid-btn" id="nb-say" type="button"><span class="mid-emoji">🔊</span>اسمع</button>
         <button class="mid-btn" id="nb-count-btn" type="button"><span class="mid-emoji">🔢</span>عدّ معايا</button>
+      </div>
+      <div class="lt-actions">
         <button class="mid-btn" id="nb-trace" type="button"><span class="mid-emoji">✍️</span>امشي على الرقم</button>
       </div>
       <div class="pad-wrap" id="nb-pad" hidden><canvas id="nb-canvas"></canvas></div>
