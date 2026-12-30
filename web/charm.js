@@ -16,8 +16,8 @@
   const LETTER_NAMES = ['ألف', 'باء', 'تاء', 'ثاء', 'جيم', 'حاء', 'خاء', 'دال', 'ذال', 'راء', 'زاي', 'سين', 'شين', 'صاد', 'ضاد', 'طاء', 'ظاء', 'عين', 'غين', 'فاء', 'قاف', 'كاف', 'لام', 'ميم', 'نون', 'هاء', 'واو', 'ياء'];
 
   const ICONS = {
-    letters: '<text x="12" y="17" text-anchor="middle" font-size="15" font-family="serif" fill="currentColor" stroke="none">أ</text>',
-    numbers: '<text x="12" y="17" text-anchor="middle" font-size="14" font-family="serif" fill="currentColor" stroke="none">١٢</text>',
+    letters: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 13h6M9 16.5h4"/>',
+    numbers: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7"/><path d="M9 12.5h1.6M13.4 12.5H15M9 16.5h1.6M13.4 16.5H15"/>',
     pencil: '<path d="M4 20l3-1 10-10 2-2-2-2-2 2L5 17z"/><path d="M14 6l4 4"/>',
     book: '<path d="M5 5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H5z"/><path d="M19 5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/>',
     settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M4.5 7.5l2 1.2M17.5 15.3l2 1.2M4.5 16.5l2-1.2M17.5 8.7l2-1.2"/>',
@@ -26,7 +26,7 @@
     heart: '<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>',
     bookopen: '<path d="M12 6.5c-2-1.4-4.4-1.8-7-1.4v12c2.6-.4 5 0 7 1.4 2-1.4 4.4-1.8 7-1.4v-12c-2.6-.4-5 0-7 1.4z"/><path d="M12 6.5v12"/>',
     film: '<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M8 6v12M16 6v12M3.5 12h17"/>',
-    story: '<path d="M5 5h7a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2z"/><path d="M19 5h-5v14h5z"/>',
+    story: '<path d="M4.5 6.5A2 2 0 0 1 6.5 5H11v14H6.5a2 2 0 0 0-2 2z"/><path d="M19.5 6.5A2 2 0 0 0 17.5 5H13v14h4.5a2 2 0 0 1 2 2z"/>',
     moon: '<path d="M16.5 4a8 8 0 1 0 3.5 12.6A7 7 0 0 1 16.5 4z"/>',
     family: '<circle cx="8.5" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-2.8 2-4.6 4.5-4.6S13 16.2 13 19"/><path d="M13.4 19c0-2.2 1.4-3.6 3.1-3.6S19 16.8 19 19"/>',
     relax: '<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="3.4"/>',
