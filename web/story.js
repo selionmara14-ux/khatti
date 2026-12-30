@@ -330,12 +330,41 @@
   calmActBody.style.textAlign = 'center';
   calmActSec.appendChild(calmActBody);
 
+  let calmTimer = 0;
+
+  function stopCalmTimer() {
+    if (calmTimer) {
+      clearInterval(calmTimer);
+      calmTimer = 0;
+    }
+  }
+
+  function calmSpeedRow() {
+    const row = document.createElement('div');
+    row.className = 'lt-actions';
+    [['أبطأ', 0.72], ['عادي', 0.9], ['أسرع', 1.05]].forEach((pair) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mid-btn';
+      b.textContent = pair[0];
+      b.addEventListener('click', () => {
+        if (V.setRate) V.setRate(pair[1]);
+        V.speak('السرعة ' + pair[0]);
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
   function openCalm(item) {
+    stopCalmTimer();
     calmActSec.querySelector('h2').textContent = item.title;
     calmActBody.innerHTML = '<p class="trace-hint">' + item.hint + '</p><div id="calm-stage"></div>' +
       '<button class="mid-btn" data-go="bedtime" type="button"><span class="mid-emoji">🌙</span>رجوع</button>';
     const stage = calmActBody.querySelector('#calm-stage');
     goScreen('calm-act');
+    calmActBody.appendChild(calmSpeedRow());
+    calmActBody.querySelector('[data-go=bedtime]').addEventListener('click', stopCalmTimer);
     V.speak(item.hint);
 
     if (item.id === 'breath') {
@@ -347,7 +376,8 @@
       label.textContent = 'شهيق…';
       stage.appendChild(label);
       let inn = false;
-      setInterval(() => {
+      calmTimer = setInterval(() => {
+        if (!calmActSec.classList.contains('is-active')) { stopCalmTimer(); return; }
         inn = !inn;
         circle.classList.toggle('is-in', inn);
         label.textContent = inn ? 'شهيق…' : 'زفير…';
