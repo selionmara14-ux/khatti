@@ -2,7 +2,7 @@
 
 /* خَطّي — كاش كامل عشان التطبيق يفتح من غير إنترنت */
 
-const CACHE = 'khatti-v14';
+const CACHE = 'khatti-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
  './letters.js?v=2',
  './numbers.js?v=2',
  './story.js?v=2',
+ './charm.js?v=1',
   './data/media.json',
   './manifest.webmanifest',
   './offline.html',
