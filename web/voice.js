@@ -173,7 +173,8 @@
       <label class="field-label">سرعة الكلام</label>
       <div class="chips" id="voice-rates"></div>`;
     const danger = screen.querySelector('button.danger');
-    if (danger) screen.insertBefore(card, danger);
+    const anchor = danger ? danger.closest('.card') : null;
+    if (anchor && anchor.parentNode === screen) screen.insertBefore(card, anchor);
     else screen.appendChild(card);
 
     const toggle = card.querySelector('#voice-toggle');
