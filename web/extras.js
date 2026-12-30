@@ -36,7 +36,7 @@
   .player-head { display: flex; align-items: center; justify-content: space-between; font-size: 18px; color: #5f4b7c; }
   .player-head button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #5f4b7c; font-size: 18px; box-shadow: 0 4px 12px rgba(95,75,124,.15); }
   .player-stage { flex: 1; border-radius: 20px; overflow: hidden; background: #000; display: flex; }
-  .player-stage video, .player-stage iframe { width: 100%; height: 100%; border: 0; background: #000; }
+  .player-stage video { width: 100%; height: 100%; border: 0; background: #000; }
   .player-desc { margin: 0; font-size: 15px; color: #6f6580; line-height: 1.7; }
   `;
 
@@ -271,12 +271,10 @@
       video.preload = 'metadata';
       playerStage.appendChild(video);
     } else {
-      const frame = document.createElement('iframe');
-      frame.src = ep.url;
-      frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      playerStage.appendChild(frame);
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = 'الحلقة دي مش مرفوعة جوه التطبيق، فمش هتشتغل هنا.';
+      playerStage.appendChild(note);
     }
     player.classList.add('is-open');
   }
