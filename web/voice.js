@@ -1,0 +1,230 @@
+'use strict';
+
+/* خَطّي — طبقة الصوت: كل كلام موجّه للطفل بيتنطق، مع مفتاح في الإعدادات */
+
+(function () {
+  const KEY = 'khatti.voice';
+  const DEFAULTS = { on: true, rate: 0.9 };
+  const CHEERS = [
+    'برافو! إيدك حلوة',
+    'شغل جميل، كمّل كده',
+    'ماشاء الله عليك',
+    'تمام كده، جرّب اللي بعده',
+    'إيدك ثابتة، برافو',
+    'حلو أوي، كمّل',
+    'شاطر! خطوة كمان',
+    'يلا بينا، إنت شغال حلو',
+    'ده شغل نظيف',
+    'كمّل كده وهتوصل',
+  ];
+  const RATES = [
+    ['بطيء', 0.75],
+    ['عادي', 0.9],
+    ['سريع', 1.05],
+  ];
+
+  function load() {
+    try {
+      return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}'));
+    } catch (e) {
+      return Object.assign({}, DEFAULTS);
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  const prefs = load();
+  const synth = window.speechSynthesis || null;
+  let voice = null;
+  let warned = false;
+  let bag = [];
+  let lastText = '';
+  let lastAt = 0;
+
+  function pick() {
+    if (!synth) return null;
+    const list = synth.getVoices() || [];
+    voice = list.find((v) => /^ar/i.test(v.lang)) || null;
+    return voice;
+  }
+
+  if (synth) {
+    pick();
+    synth.onvoiceschanged = pick;
+  }
+
+  /* ---------- تنبيه صغير ---------- */
+
+  let noticeTimer = 0;
+
+  function notice(text) {
+    let el = document.getElementById('voice-note');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'voice-note';
+      el.className = 'voice-note';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.classList.add('is-on');
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => el.classList.remove('is-on'), 4500);
+  }
+
+  /* ---------- النطق ---------- */
+
+  function speak(text, options) {
+    const opts = options || {};
+    if (!prefs.on) return false;
+    const body = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!body) return false;
+    if (!synth) {
+      notice('الصوت مش متاح على الجهاز ده.');
+      return false;
+    }
+    if (!pick() && !warned) {
+      warned = true;
+      notice('مفيش صوت عربي على الجهاز — الكلام هيطلع بصوت تاني.');
+    }
+    const now = Date.now();
+    if (body === lastText && now - lastAt < 1500) return false;
+    lastText = body;
+    lastAt = now;
+    try { synth.cancel(); } catch (e) {}
+    const say = new SpeechSynthesisUtterance(body);
+    say.lang = 'ar-EG';
+    if (voice) say.voice = voice;
+    say.rate = opts.rate || prefs.rate;
+    say.pitch = 1.05;
+    setTimeout(() => {
+      try { synth.speak(say); } catch (e) {}
+    }, 70);
+    return true;
+  }
+
+  /* ---------- تشجيع من غير تكرار ---------- */
+
+  function cheer(extra) {
+    if (!bag.length) bag = CHEERS.slice().sort(() => Math.random() - 0.5);
+    const line = bag.pop();
+    speak(extra ? line + '، ' + extra : line);
+  }
+
+  /* ---------- سماع الشاشات والرسائل ---------- */
+
+  function clean(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function announce(section) {
+    if (!section || !section.id) return;
+    const title = clean((section.querySelector('.bar h2') || {}).textContent);
+    const hintEl = section.querySelector('.hint, .lead, .note, .media-empty p, .foot-note, p');
+    const hint = clean(hintEl ? hintEl.textContent : '');
+    let line = title;
+    if (hint && hint !== title) line = title ? title + '. ' + hint.slice(0, 110) : hint.slice(0, 140);
+    if (line) speak(line);
+  }
+
+  let current = null;
+
+  function watchScreens() {
+    const sections = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+    sections.forEach((sec) => {
+      if (sec.dataset.voiceWatched) return;
+      sec.dataset.voiceWatched = '1';
+      new MutationObserver(() => {
+        if (!sec.classList.contains('is-active')) return;
+        if (current === sec) return;
+        current = sec;
+        setTimeout(() => announce(sec), 260);
+      }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+  function watchToast() {
+    const toast = document.getElementById('toast');
+    if (!toast || toast.dataset.voiceWatched) return;
+    toast.dataset.voiceWatched = '1';
+    let last = '';
+    new MutationObserver(() => {
+      const text = clean(toast.textContent);
+      if (!text || text === last) return;
+      last = text;
+      speak(text);
+    }).observe(toast, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ---------- الإعدادات ---------- */
+
+  function bindSettings() {
+    const screen = document.getElementById('settings');
+    if (!screen || document.getElementById('voice-card')) return;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'voice-card';
+    card.innerHTML = `
+      <h3>الصوت</h3>
+      <p class="hint">كل حاجة مكتوبة في التطبيق بتتقال بصوت. الصوت العربي محتاج إنترنت.</p>
+      <button class="toggle" id="voice-toggle" type="button"></button>
+      <label class="field-label">سرعة الكلام</label>
+      <div class="chips" id="voice-rates"></div>`;
+    const danger = screen.querySelector('button.danger');
+    if (danger) screen.insertBefore(card, danger);
+    else screen.appendChild(card);
+
+    const toggle = card.querySelector('#voice-toggle');
+    const rates = card.querySelector('#voice-rates');
+
+    function paint() {
+      toggle.textContent = prefs.on ? 'الصوت شغال ✓' : 'الصوت مقفول';
+      toggle.classList.toggle('is-on', prefs.on);
+      rates.innerHTML = '';
+      RATES.forEach(([label, value]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = label;
+        b.classList.toggle('is-on', Math.abs(prefs.rate - value) < 0.01);
+        b.addEventListener('click', () => {
+          prefs.rate = value;
+          save();
+          paint();
+          speak('سرعة الصوت اتغيرت');
+        });
+        rates.appendChild(b);
+      });
+    }
+
+    toggle.addEventListener('click', () => {
+      prefs.on = !prefs.on;
+      save();
+      paint();
+      if (prefs.on) speak('الصوت شغال');
+      else notice('الصوت مقفول. تقدر تفتحه من الإعدادات.');
+    });
+
+    paint();
+  }
+
+  function boot() {
+    watchScreens();
+    watchToast();
+    bindSettings();
+    const home = document.querySelector('#home.is-active');
+    if (home) current = home;
+  }
+
+  window.khattiVoice = {
+    speak,
+    cheer,
+    notice,
+    get on() { return prefs.on; },
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
