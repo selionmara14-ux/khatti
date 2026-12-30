@@ -2,7 +2,7 @@
 
 /* خَطّي — كاش كامل عشان التطبيق يفتح من غير إنترنت */
 
-const CACHE = 'khatti-v9';
+const CACHE = 'khatti-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ async function precacheEpisodes() {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => caches.open(CACHE))
       .then((cache) => cache.add('./data/media.json'))
       .then(() => precacheEpisodes())
@@ -74,7 +74,15 @@ self.addEventListener('fetch', (event) => {
   // التنقل بين الصفحات: من الكاش الأول، وبعدين الشبكة، وبعدين صفحة الأوفلاين
   if (request.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html').then((hit) => hit || fetch(request).catch(() => caches.match('./offline.html')))
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./offline.html')))
     );
     return;
   }
