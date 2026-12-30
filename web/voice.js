@@ -261,11 +261,21 @@
     if (home) current = home;
   }
 
+  function setRate(value) {
+    const r = Number(value);
+    if (!r || r < 0.5 || r > 1.3) return false;
+    prefs.rate = r;
+    save();
+    return true;
+  }
+
   window.khattiVoice = {
     speak,
     cheer,
     notice,
     voiceHelp,
+    setRate,
+    get rate() { return prefs.rate; },
     get on() { return prefs.on; },
   };
 
