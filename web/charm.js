@@ -28,7 +28,7 @@
     film: '<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M8 6v12M16 6v12M3.5 12h17"/>',
     story: '<path d="M4.5 6.5A2 2 0 0 1 6.5 5H11v14H6.5a2 2 0 0 0-2 2z"/><path d="M19.5 6.5A2 2 0 0 0 17.5 5H13v14h4.5a2 2 0 0 1 2 2z"/>',
     moon: '<path d="M16.5 4a8 8 0 1 0 3.5 12.6A7 7 0 0 1 16.5 4z"/>',
-    family: '<circle cx="8.5" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-2.8 2-4.6 4.5-4.6S13 16.2 13 19"/><path d="M13.4 19c0-2.2 1.4-3.6 3.1-3.6S19 16.8 19 19"/>',
+    family: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><circle cx="12" cy="15.2" r="1.2"/>',
     relax: '<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="3.4"/>',
     sound: '<path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/>',
     arrow: '<path d="M4 12h14"/><path d="M13 7l5 5-5 5"/>',
