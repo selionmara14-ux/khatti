@@ -223,6 +223,13 @@
 
   /* ---------- الأرقام ---------- */
 
+  if (!document.getElementById('nb-style')) {
+    const st = document.createElement('style');
+    st.id = 'nb-style';
+    st.textContent = '.nb-count span{transition:transform .25s ease, filter .25s ease}.nb-count span.is-counting{transform:scale(1.22);filter:drop-shadow(0 6px 10px rgba(120,95,50,.18))}';
+    document.head.appendChild(st);
+  }
+
   const numsSec = section('numbers', 'الأرقام ١–١٠');
   numsSec.innerHTML += `
     <p class="hint">عشرة أرقام. دوس على الرقم تسمع اسمه وتشوف شكله، وبعدين امشي بإيدك عليه.</p>
@@ -262,6 +269,7 @@
       </div>
       <div class="lt-actions">
         <button class="mid-btn" id="nb-say" type="button"><span class="mid-emoji">🔊</span>اسمع</button>
+        <button class="mid-btn" id="nb-count-btn" type="button"><span class="mid-emoji">🔢</span>عدّ معايا</button>
         <button class="mid-btn" id="nb-trace" type="button"><span class="mid-emoji">✍️</span>امشي على الرقم</button>
       </div>
       <div class="pad-wrap" id="nb-pad" hidden><canvas id="nb-canvas"></canvas></div>
@@ -279,7 +287,18 @@
     }
 
     numBody.querySelector('#nb-say').addEventListener('click', () => {
-      V.speak(item.name + '، ' + item.n);
+      V.speak('الرقم ' + item.name);
+    });
+
+    numBody.querySelector('#nb-count-btn').addEventListener('click', () => {
+      const upTo = NUMBERS.slice(0, index + 1);
+      upTo.forEach((num, i) => {
+        setTimeout(() => {
+          if (!numSec.classList.contains('is-active')) return;
+          count.children[i] && count.children[i].classList.add('is-counting');
+          V.speak(num.name);
+        }, i * 950);
+      });
     });
 
     numBody.querySelector('#nb-trace').addEventListener('click', () => {
@@ -315,6 +334,7 @@
     });
 
     goScreen('number');
+    V.speak('الرقم ' + item.name);
   }
 
   /* ---------- الحركات والمدود ---------- */
