@@ -5,7 +5,7 @@
 (function () {
   const V = window.khattiVoice || { speak: function () {}, cheer: function () {}, notice: function () {} };
   const KEY = 'khatti.letters';
-  const NO_JOIN = ['ا', 'د', 'ذ', 'ر', 'ز', 'و'];
+  const NO_JOIN = ['ا', 'أ', 'إ', 'آ', 'د', 'ذ', 'ر', 'ز', 'و'];
 
   const LETTERS = [
     { ch: 'أ', name: 'ألف', sound: 'أَ', words: [['أرنب', '🐰'], ['أسد', '🦁'], ['أذن', '👂']] },
