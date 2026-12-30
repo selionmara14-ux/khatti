@@ -68,6 +68,7 @@
     .remind-banner { background: #5f4b7c; color: #fff; border-radius: 18px; padding: 12px 14px; font-size: 14px; line-height: 1.7; margin-top: 10px; }
     #remind-card .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
     #remind-card select { flex: 1; font-family: inherit; font-size: 15px; padding: 10px; border-radius: 12px; border: 1px solid #e6e0ee; background: #fff; color: #453d52; }
+    #story > .mid-btn, #calm-act .mid-btn { flex: 0 0 auto; }
   `;
 
   const style = document.createElement('style');
