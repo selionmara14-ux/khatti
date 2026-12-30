@@ -365,7 +365,6 @@
     goScreen('calm-act');
     calmActBody.appendChild(calmSpeedRow());
     calmActBody.querySelector('[data-go=bedtime]').addEventListener('click', stopCalmTimer);
-    V.speak(item.hint);
 
     if (item.id === 'breath') {
       const circle = document.createElement('div');
