@@ -38,60 +38,22 @@
   const prefs = load();
   const synth = window.speechSynthesis || null;
 
-  /* ---------- مقاطع مسجّلة (لو اتحطت في audio/) ---------- */
-
-  const CLIP_KEYS = {
-    'أهلاً يا مروة، يلا نتعلم الحروف': 'welcome',
-    'أحسنت': 'bravo',
-    'حاول تاني': 'try-again',
-    'اسمع الحرف': 'hear-letter',
-    'امشي على الحرف بإيدك': 'trace-letter',
-    'الحرف اللي بعده': 'next-letter',
-    'كمّل منين': 'continue-from'
-  };
-  const clipUrls = {};
-  const clipAudio = typeof Audio === 'function' ? new Audio() : null;
-  const clipMissing = {};
-  let clipsOn = false;
-
-  function clipKey(body) {
-    const bare = String(body || '').replace(/[!؟.،]/g, '').trim();
-    const keys = Object.keys(CLIP_KEYS);
-    for (let i = 0; i < keys.length; i++) {
-      if (bare === keys[i].replace(/[!؟.،]/g, '')) return CLIP_KEYS[keys[i]];
-    }
-    return '';
-  }
-
-  function loadClips() {
-    if (typeof fetch !== 'function' || !clipAudio) return;
-    fetch('audio/manifest.json', { cache: 'force-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (list) { if (list && list.length) clipsOn = true; })
-      .catch(function () {});
-  }
-
-  function playClip(key) {
-    if (!key || !clipAudio || clipMissing[key]) return false;
-    if (!clipUrls[key]) clipUrls[key] = 'audio/' + key + '.mp3';
-    try {
-      clipAudio.pause();
-      clipAudio.src = clipUrls[key];
-      clipAudio.currentTime = 0;
-      clipAudio.onerror = function () { clipMissing[key] = true; };
-      const p = clipAudio.play();
-      if (p && p.catch) p.catch(function () { clipMissing[key] = true; });
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
   /* ---------- لو مفيش صوت عربي على الجهاز ---------- */
 
   let helpShown = false;
   const HELP_KEY = 'khatti.voiceHelpAt';
   const HELP_GAP = 3 * 24 * 60 * 60 * 1000;
+
+  function checkVoice(attempt) {
+    if (!synth) { voiceHelp(); return; }
+    const list = synth.getVoices() || [];
+    if (list.some(function (v) { return /^ar/i.test(v.lang); })) return;
+    if (!list.length && attempt < 4) {
+      setTimeout(function () { checkVoice(attempt + 1); }, 600);
+      return;
+    }
+    voiceHelp();
+  }
 
   function voiceHelp() {
     if (helpShown) return;
@@ -161,16 +123,13 @@
     if (!prefs.on) return false;
     const body = String(text || '').replace(/\s+/g, ' ').trim();
     if (!body) return false;
-    const clip = opts.clip || clipKey(body);
-    if (clipsOn && clip && playClip(clip)) return true;
     if (!synth) {
       voiceHelp();
       return false;
     }
     if (!pick() && !warned) {
       warned = true;
-      notice('الصوت العربي مش متسطّب — بنقرا بصوت تاني مؤقتًا.');
-      voiceHelp();
+      checkVoice(0);
     }
     const now = Date.now();
     if (body === lastText && now - lastAt < 1500) return false;
@@ -295,7 +254,6 @@
   }
 
   function boot() {
-    loadClips();
     watchScreens();
     watchToast();
     bindSettings();
@@ -307,7 +265,6 @@
     speak,
     cheer,
     notice,
-    playClip,
     voiceHelp,
     get on() { return prefs.on; },
   };
