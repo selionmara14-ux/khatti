@@ -471,7 +471,7 @@
   /* ---------- أزرار الشاشة الرئيسية والتشغيل ---------- */
 
   const homeRow = document.querySelector('#home .home-row');
-  if (homeRow && !document.querySelector('[data-go="numbers"]')) {
+  if (homeRow && !homeRow.querySelector('[data-go="numbers"]')) {
     const nums = document.createElement('button');
     nums.className = 'mid-btn';
     nums.dataset.go = 'numbers';
