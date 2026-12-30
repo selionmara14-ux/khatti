@@ -2,7 +2,7 @@
 
 /* خَطّي — كاش كامل عشان التطبيق يفتح من غير إنترنت */
 
-const CACHE = 'khatti-v10';
+const CACHE = 'khatti-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
   './extras.js?v=3',
  './voice.js?v=1',
  './letters.js?v=1',
+ './numbers.js?v=1',
+ './story.js?v=1',
   './data/media.json',
   './manifest.webmanifest',
   './offline.html',
@@ -74,7 +76,7 @@ self.addEventListener('fetch', (event) => {
   // التنقل بين الصفحات: من الكاش الأول، وبعدين الشبكة، وبعدين صفحة الأوفلاين
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
