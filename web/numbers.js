@@ -87,6 +87,7 @@
     .pen-card.done b { color: #2f6b4f; }
     .pad-wrap { position: relative; background: #fff; border-radius: 22px; box-shadow: 0 6px 16px rgba(95,75,124,.1); overflow: hidden; }
     .pad-wrap canvas { display: block; width: 100%; height: 300px; touch-action: none; }
+    #numbers > .mid-btn, #number .mid-btn, #pencil-ex .mid-btn, #pencil > .mid-btn, #harakat > .mid-btn { flex: 0 0 auto; }
   `;
 
   const style = document.createElement('style');
