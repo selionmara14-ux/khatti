@@ -176,12 +176,31 @@
       background: rgba(48, 38, 22, 0.72);
       backdrop-filter: blur(3px);
     }
-    .gl-view .gl-frame { max-width: 420px; width: 100%; }
+    .gl-view .gl-frame {
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gl-view .gl-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 74vh;
+      overflow: hidden;
+    }
+    .gl-view .gl-art canvas {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 74vh;
+    }
     .gl-view .gl-ribbon { display: none; }
     .gl-view .gl-close {
-      position: absolute;
-      top: 16px;
-      inset-inline-start: 16px;
+      position: fixed;
+      top: 14px;
+      inset-inline-start: 14px;
       border: 0;
       background: #fffdf6;
       color: #4a3f2f;
