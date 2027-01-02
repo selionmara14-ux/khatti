@@ -2,11 +2,11 @@
 
 /* خَطّي — كاش كامل عشان التطبيق يفتح من غير إنترنت */
 
-const CACHE = 'khatti-v20';
+const CACHE = 'khatti-v21';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=5',
+  './style.css?v=6',
   './app.js?v=4',
   './relax.js?v=2',
   './extras.js?v=3',
