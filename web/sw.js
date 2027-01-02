@@ -2,7 +2,7 @@
 
 /* خَطّي — كاش كامل عشان التطبيق يفتح من غير إنترنت */
 
-const CACHE = 'khatti-v16';
+const CACHE = 'khatti-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -74,31 +74,53 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // التنقل بين الصفحات: من الكاش الأول، وبعدين الشبكة، وبعدين صفحة الأوفلاين
+  // التنقل: من الكاش فورًا (فتح سريع)، والتحديث في الخلفية
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request, { cache: 'no-store' })
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./offline.html')))
+      caches.match('./index.html').then((hit) => {
+        const net = fetch(request, { cache: 'no-store' })
+          .then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+            }
+            return response;
+          })
+          .catch(() => null);
+        if (hit) {
+          net.catch(() => {});
+          return hit;
+        }
+        return net.then((res) => res || caches.match('./offline.html'));
+      })
     );
     return;
   }
 
+  const sameOrigin = new URL(request.url).origin === self.location.origin;
+
+  if (!sameOrigin) {
+    event.respondWith(fetch(request).catch(() => caches.match('./offline.html')));
+    return;
+  }
+
+  // ملفات التطبيق: من الكاش فورًا، والتحديث في الخلفية
   event.respondWith(
-    fetch(request, { cache: 'no-cache' })
-      .then((response) => {
-        if (response && response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-        }
-        return response;
-      })
-      .catch(() => caches.match(request).then((hit) => hit || caches.match('./offline.html')))
+    caches.match(request).then((hit) => {
+      const net = fetch(request, { cache: 'no-cache' })
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => null);
+      if (hit) {
+        net.catch(() => {});
+        return hit;
+      }
+      return net.then((res) => res || caches.match('./offline.html'));
+    })
   );
 });
