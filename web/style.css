@@ -449,3 +449,41 @@ body {
 #gallery .gl-plaque { background: linear-gradient(180deg, #fdf2d3, #e8d29a); color: #6b4f12; }
 #gallery .gl-ribbon { background: var(--lapis); }
 #gallery .gl-hint { color: #6b6180; }
+
+
+/* ---------- لمسات زخرفية ---------- */
+
+.big-btn { position: relative; overflow: hidden; }
+.big-btn::before, .big-btn::after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(235, 203, 110, .6);
+  pointer-events: none;
+}
+.big-btn::before {
+  top: 14px;
+  inset-inline-start: 14px;
+  border-inline-end: 0;
+  border-bottom: 0;
+  border-start-start-radius: 10px;
+}
+.big-btn::after {
+  bottom: 14px;
+  inset-inline-end: 14px;
+  border-inline-start: 0;
+  border-top: 0;
+  border-end-end-radius: 10px;
+}
+
+.bar h2 { position: relative; }
+.bar h2::after {
+  content: '';
+  display: block;
+  width: 30px;
+  height: 2px;
+  margin: 6px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
